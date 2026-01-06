@@ -40,12 +40,45 @@ app.post('/datos', (req, res) => {
   })
 })
 
+// Validacion de un perfil y logica de respuesta
+app.post('/registro-perfil', (req, res) => {
+  const {nombre, edad, profesion} = req.body;
+
+  // 1. Validacion de existencia
+  if(!nombre || !edad || !profesion) {
+    return res.status(400).json({
+      error: "Datos incompletos",
+      esperado: {nombre: "string", edad: "number", profesion: "string"}
+    });
+  }
+
+  // 2. Logica de negocio
+  if(edad < 18) {
+    return res.status(403).json({
+      mensaje: `Lo siento ${nombre}, el acceso a la profesion de ${profesion} es solo para adultos`,
+      categoria: "Menor de edad"
+    });
+  }
+
+  res.status(201).json({
+    mensaje: "Perfil procesado con exito",
+    perfil: {
+      usuario: nombre,
+      edad: edad,
+      rango: "Adulto profesional",
+      oficio: profesion,
+    }
+  })
+})
+
+// ================================================================
+
 // Primera ruta (Endpoint)
 app.get('/', (req, res) => {
   res.send('El servidor esta funcionando correctamente');
 });
 
-// Encendemos el servidor
+// ====== Encendemos el servidor =======
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
 })
