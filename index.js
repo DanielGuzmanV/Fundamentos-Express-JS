@@ -3,6 +3,15 @@ const express = require('express');
 const app = express();
 const PORT = 3000; // Puerto donde se escuchara el servidor
 
+// Simulacion de una base de datos de usaurios:
+let usuarios = [
+  { id: 1, nombre: "Manuel", profesion: "Programador" },
+  { id: 2, nombre: "Marcos", profesion: "Diseñador" },
+  { id: 3, nombre: "Pedro", profesion: "Tester" },
+];
+
+// ==============================================================
+
 // Configuracion para recibir JSON en el cuerpo de la peticion
 app.use(express.json());
 
@@ -37,6 +46,67 @@ app.post('/datos', (req, res) => {
   res.status(201).json({
     mensaje: "Datos recibidos con exito",
     tu_nombre_es: cuerpo.nombre
+  })
+})
+
+// Ejemplos:
+// Ruta para VER todos los usarios:
+app.get('/usuarios', (req, res) => {
+  res.status(200).json(usuarios);
+})
+
+// Ruta para BORRAR un usuario por ID
+app.delete('/usuarios/:id', (req, res) => {
+  const idABorrar = parseInt(req.params.id);
+
+  const inicialLength = usuarios.length;
+  usuarios = usuarios.filter(user => user.id !== idABorrar);
+  
+  if(usuarios.length === inicialLength) {
+    return res.status(404).json({
+      error: "Usuario no encontrado",
+    });
+  }
+
+  res.status(200).json({
+    mensaje: `Usuario ${idABorrar} eliminado`, 
+    listaActualizada: usuarios
+  })
+})
+
+// Ruta para ACTUALIZAR un usuario 
+app.put('/usuarios/:id', (req, res) => {
+  const idAEditar = parseInt(req.params.id);
+  const {nombre, profesion} = req.body;
+
+  const indice = usuarios.findIndex(user => user.id === idAEditar);
+
+  if(indice === -1) {
+    return res.status(404).json({error: "Usuario no encontrado"});
+  }
+
+  usuarios[indice] = {idAEditar, nombre, profesion};
+  res.status(200).json({
+    mensaje: "Usuario actualizado",
+    usuario: usuarios[indice],
+  })
+})
+
+// Ruta para ACTUALIZACION PARCIAL
+app.patch('/usuarios/:id', (req, res) => {
+  const idUpdate =parseInt(req.params.id);
+  const newDate = req.body;
+
+  const indice = usuarios.findIndex(user => user.id === idUpdate);
+
+  if(indice === -1) return res.status(404).json({
+    error: "El usuario no existe"
+  });
+
+  usuarios[indice] = { ...usuarios[indice], ...newDate};
+  res.status(200).json({
+    mensaje: "Usuario editado parcialmente",
+    usuario: usuarios[indice]
   })
 })
 
