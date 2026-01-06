@@ -15,6 +15,14 @@ let usuarios = [
 // Configuracion para recibir JSON en el cuerpo de la peticion
 app.use(express.json());
 
+// Middleware de registro (Global)
+app.use((req, res, next) => {
+  const fecha = new Date().toLocaleString();
+  console.log(`[${fecha}] Peticion recibida: ${req.method} en la ruta ${req.url}`)
+
+  next();
+})
+
 // 1. Ruta GET para lectura simple
 app.get('/estado', (req, res) => {
   res.status(200).json({
@@ -55,8 +63,20 @@ app.get('/usuarios', (req, res) => {
   res.status(200).json(usuarios);
 })
 
+// Funcion middleware (Local)
+const revisarClave = (req, res, next) => {
+  const clave = req.headers['auth-token'];
+  if(clave === '123456') {
+    next();
+  } else {
+    res.status(401).json({
+      error: "No tienes permisos. Clave incorrecta"
+    });
+  }
+}
+
 // Ruta para BORRAR un usuario por ID
-app.delete('/usuarios/:id', (req, res) => {
+app.delete('/usuarios/:id', revisarClave, (req, res) => {
   const idABorrar = parseInt(req.params.id);
 
   const inicialLength = usuarios.length;
