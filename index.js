@@ -187,6 +187,32 @@ app.post('/registro-perfil', (req, res) => {
 })
 
 // ================================================================
+// Pruebas examenes:
+
+// Middleware para validar los libros
+const validarLibro = (req, res, next) => {
+  const {titulo, autor} = req.body;
+
+  if (!titulo || !autor) {
+    return res.status(400).json({
+      error: "Datos incompletos",
+      esperado: { titulo: "string", autor: "string" },
+    });
+  }
+  next();
+}
+
+// Ruta para ver los libros
+app.post('/libro', validarLibro, (req, res) => {
+  const bodyBook = req.body;
+
+  res.status(201).json({
+    mensaje: "Libro recibido con exito",
+    libro: bodyBook
+  });
+})
+
+// ================================================================
 
 // Primera ruta (Endpoint)
 app.get('/', (req, res) => {
