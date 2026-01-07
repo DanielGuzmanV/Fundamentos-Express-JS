@@ -18,9 +18,34 @@ app.use(express.json());
 // Middleware de registro (Global)
 app.use((req, res, next) => {
   const fecha = new Date().toLocaleString();
+  console.log(`-- Pasando por el filtro 1 (Logger) --`);
   console.log(`[${fecha}] Peticion recibida: ${req.method} en la ruta ${req.url}`)
 
   next();
+})
+
+// Middleware 2: verificador de tipo de datos, deja pasar si el cliente envio algo
+const validarContenido = (req, res, next) => {
+  console.log(`-- Pasando por el filtro 2 (Validador) --`);
+  if((req.method === 'POST' || req.method === 'PUT') && 
+    (!req.body || Object.keys(req.body).length === 0)) {
+    return res.status(400).json({
+      error: "El cuerpo de la peticion no puede estar vacio",
+    })
+  }
+  next();
+}
+
+// Usamos el validor de forma global para todas las rutas:
+app.use(validarContenido);
+
+// Middleware para capturar errores de sintaxis en JSON
+app.use((err, req, res, next) => {
+  if(err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({
+      error: "JSON mal formado. Revisa las comillas dobles o comas"
+    })
+  }
 })
 
 // 1. Ruta GET para lectura simple
@@ -105,7 +130,7 @@ app.put('/usuarios/:id', (req, res) => {
     return res.status(404).json({error: "Usuario no encontrado"});
   }
 
-  usuarios[indice] = {idAEditar, nombre, profesion};
+  usuarios[indice] = {id: idAEditar, nombre, profesion};
   res.status(200).json({
     mensaje: "Usuario actualizado",
     usuario: usuarios[indice],
