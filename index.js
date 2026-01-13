@@ -1,7 +1,10 @@
 // Importacion de la libreria Express
+require('dotenv').config();
 const express = require('express');
 const app = express();
-const PORT = 3000; // Puerto donde se escuchara el servidor
+const PORT = process.env.PORT || 3000; // Puerto donde se escuchara el servidor
+
+console.log('Clave secreta:', process.env.CLAVE_SUPER_SECRETA);
 
 // Simulacion de una base de datos de usaurios:
 let usuarios = [
