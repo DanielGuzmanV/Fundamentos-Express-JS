@@ -11,6 +11,7 @@ const db = new sqlite3.Database('./biblioteca.db', (err) => {
 
 // Creamos la tabla de ejemplo
 db.serialize(() => {
+  // 1. Tabla de libros
   db.run(`
     CREATE TABLE IF NOT EXISTS libros (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,12 +19,23 @@ db.serialize(() => {
       autor TEXT NOT NULL
     )
     `, (err) => {
-      if(err) {
-        console.error("Error al crear la tabla:", err.message);
-      } else {
-        console.log("Tabla 'Libros' lista.");
-      }
-    });
+      if(err) console.error("Error al crear la tabla:", err.message);
+      else console.log("Tabla 'Libros' lista.");
+
+  });
+
+  // 2. tabla de productos
+  db.run(`
+    CREATE TABLE IF NOT EXISTS productos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nombre TEXT NOT NULL,
+      precio REAL NOT NULL,
+      stock INTEGER NOT NULL
+    )
+    `, (err) => {
+      if(err) console.error("Error al crear la tabla de productos:", err.message);
+      else console.log("Tabla 'Productos' lista");
+    })
 });
 
 module.exports = db;
