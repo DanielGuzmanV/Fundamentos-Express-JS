@@ -42,6 +42,115 @@ app.use((err, req, res, next) => {
   }
 })
 
+// Endpoints de los productos
+const validarProducto = (req, res, next) => {
+  const {precio, stock, nombre} = req.body;
+
+  if(!precio || stock === undefined || !nombre) {
+    return res.status(400).json({
+      error: "Datos incompletos",
+      esperado: {nombre: "string", precio: "number", stock: "number"}
+    })
+  }
+
+  if(precio <= 0) return res.status(400).json({error: "El precio tiene que ser mayor a cero"});
+  if(stock < 0) return res.status(400).json({error: "El stock no puede ser negativo"});
+  
+  next();
+}
+
+// Ruta para guardar nuevos productos
+app.post('/save-productos', validarProducto, (req, res) => {
+  const { nombre, precio, stock } = req.body;
+  const sql = `INSERT INTO productos (nombre, precio, stock) VALUES (?, ?, ?)`;
+
+  db.run(sql, [nombre, precio, stock], function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message, });
+    }
+
+    res.status(201).json({
+      mensaje: "Producto guardado con exito",
+      id: this.lastID,
+      producto: { nombre, precio, stock }
+    });
+  });
+});
+
+// Ruta para obtener productos (listas y filtros)
+app.get('/productos', (req, res) => {
+  const {min_precio, nombre} = req.query;
+  let sql = "SELECT * FROM productos WHERE 1=1";
+  let parametros = [];
+
+  if(min_precio) {
+    sql += " AND precio >= ?";
+    parametros.push(min_precio);
+  }
+
+  if(nombre) {
+    sql += " AND nombre LIKE ?";
+    parametros.push(`${nombre}%`);
+  }
+
+  db.all(sql, parametros, (err, filas) => {
+    if(err) return res.status(500).json({ error: err.message});
+    res.json({
+      mensaje: "Los productos son:",
+      cantidad: filas.length,
+      datos: filas,
+    })
+  })
+})
+
+// Ruta para obtener productos (Uno en especifico)
+app.get('/productos/:id', (req, res) => {
+  const {id} = req.params;
+  const sql = "SELECT * FROM productos WHERE id = ?";
+
+  db.get(sql, [id], (err, fila) => {
+    if(err) return res.status(500).json({error: err.message});
+    if(!fila) {
+      return res.status(404).json({mensaje: "Producto no encontrado"});
+    }
+
+    res.json({datos: fila});
+  })
+})
+
+// Ruta para vender un producto
+app.patch('/productos/:id/vender', (req, res) => {
+  const { id } = req.params;
+  const sqlBuscar = "SELECT stock FROM productos WHERE id = ?";
+
+  db.get(sqlBuscar, [id], (err, producto) => {
+    if(err) return res.status(500).json({error: err.message});
+
+    if(!producto) {
+      return res.status(404).json({mensaje: "Producto no encontrado"});
+    }
+
+    if(producto.stock <= 0) {
+      return res.status(400).json({
+        mensaje: "Venta fallida",
+        error: "No hay stock disponible (quedan 0 unidades)"
+      });
+    }
+
+    const sqlVender = "UPDATE productos SET stock = stock - 1 WHERE id = ?";
+    db.run(sqlVender, [id], function(err) {
+      if(err) return res.status(500).json({error: err.message});
+
+      res.json({
+        mensaje: "Venta realizada con exito",
+        id_producto: id,
+        stock_restante: producto.stock - 1,
+      })
+    })
+  })
+})
+
+// ====================================================================
 // 1. Ruta GET para lectura simple
 app.get('/status', (req, res) => {
   res.status(200).json({
@@ -49,171 +158,6 @@ app.get('/status', (req, res) => {
     puerto: PORT,
   })
 })
-
-// Middleware para validar los libros
-const validarLibro = (req, res, next) => {
-  const {titulo, autor} = req.body;
-
-  if (!titulo || !autor) {
-    return res.status(400).json({
-      error: "Datos incompletos",
-      esperado: { titulo: "string", autor: "string" },
-    });
-  }
-  next();
-}
-
-// Ruta para guardar los libros
-app.post("/save-libros", validarLibro, (req, res) => {
-  const { titulo, autor } = req.body;
-
-  // La orden SQL para insertar
-  const sql = `INSERT INTO libros (titulo, autor) VALUES (?, ?)`;
-
-  // Ejecutamos la orden
-  db.run(sql, [titulo, autor], function (err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-
-    res.status(201).json({
-      mensaje: "Libro guardado en la base de datos",
-      id: this.lastID,
-      libro: { titulo, autor },
-    });
-  });
-});
-
-// Ruta para obtener todos los libros
-app.get('/libros', (req, res) => {
-  const sql = "SELECT * FROM libros"; 
-
-  db.all(sql, [], (err, filas) => {
-    if(err) {
-      return res.status(500).json({error: err.message});
-    }
-
-    if(filas.length === 0) {
-      return res.status(400).json({nota: "No hay ningun libro guardado por ahora"})
-    }
-    res.json({
-      mensaje: "Libros obtenidos con exito",
-      cantidad: filas.length,
-      datos: filas
-    })
-  })
-})
-
-// Ruta para obtener un libro
-app.get('/libros/:id', (req, res) => {
-  const { id } = req.params;
-  const sql = 'SELECT * FROM libros WHERE id = ?';
-
-  db.get(sql, [id], (err, fila) => {
-    if(err) {
-      return res.status(500).json({error: err.message});
-    }
-    if(!fila) {
-      return res.status(404).json({mensaje: `El libro con el ID: ${id} no existe`});
-    }
-
-    res.status(200).json({
-      mensaje: "Libro encontrado",
-      datos: fila,
-    })
-  })
-})
-
-// Ruta para actualizar todo
-app.put('/put-libros/:id', (req, res) => {
-  const { id } = req.params;
-  const { titulo, autor } = req.body;
-
-  if(!titulo || !autor) {
-    return res.status(400).json({ error: "Debes enviar titulo y autor"});
-  }
-
-  const sql = `UPDATE libros SET titulo = ?, autor = ? WHERE id = ?`;
-
-  db.run(sql, [titulo, autor, id], function(err) {
-    if(err) return res.status(500).json({ error: err.message});
-    if(this.changes === 0) return res.status(404).json({error: "Libro no encontrado"});
-  
-    res.json({
-      mensaje: "Libro actualizado totalmente",
-      id,
-      titulo,
-      autor
-    })
-  })
-})
-
-// Ruta para actualizacion parcial
-app.patch('/patch-libros/:id', (req, res) => {
-  const { id } = req.params;
-  const camposABuscar = req.body;
-
-  const columnas = Object.keys(camposABuscar).map(col => `${col} = ?`).join(', ');
-  const valores = Object.values(camposABuscar);
-  valores.push(id);
-
-  if(valores.length === 1) {
-    return res.status(400).json({ error: "No enviaste datos para actualizar"});
-  }
-
-  const sql = `UPDATE libros SET ${columnas} WHERE id = ?`;
-
-  db.run(sql, valores, function(err) {
-    if(err) return res.status(500).json({ error: err.message});
-    if(this.changes === 0) return res.status(404).json({ error: "Libro no encontrado"});
-
-    res.json({
-      mensaje: "Libro actualizado parcialmente",
-      campos_editados: camposABuscar
-    })
-  })
-
-})
-
-// Ruta para eliminar un libro especifico por ID
-app.delete('/libros/:id', (req, res) => {
-  const { id } = req.params;
-  const sql = 'DELETE FROM libros WHERE id = ?';
-
-  db.run(sql, id, function(err) {
-    if(err) {
-      return res.status(500).json({error: err.message});
-    }
-
-    // Nos indica cuantas filas se borraron
-    if(this.changes === 0) {
-      return res.status(404).json({mensaje: "El libro no existe"});
-    }
-
-    res.status(200).json({
-      mensaje: `Libro con ID ${id} eliminado correctamente`,
-      filas_afectadas: this.changes
-    });
-  });
-});
-
-// Ruta para eliminar Todos los libros
-app.delete('/limpiar-biblioteca', (req, res) => {
-  const sql = 'DELETE FROM libros';
-
-  db.run(sql, [], function(err) {
-    if(err) {
-      return res.status(500).json({error: err.message});
-    }
-
-    res.status(200).json({
-      mensaje: "Todos los libros han sido eliminados",
-      filas_borradas: this.changes
-    })
-  })
-})
-
-// ================================================================
 
 // Primera ruta (Endpoint)
 app.get('/', (req, res) => {
