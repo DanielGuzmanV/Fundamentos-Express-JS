@@ -1,7 +1,10 @@
 const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
 
 // Creacion o abrir la conexion al archivo 'biblioteca.db'
-const db = new sqlite3.Database('./biblioteca.db', (err) => {
+const dbPath = path.resolve(__dirname, '../../biblioteca.db');
+
+const db = new sqlite3.Database(dbPath, (err) => {
   if(err) {
     console.error('Error al abrir la base de datos:', err.message);
   } else {
