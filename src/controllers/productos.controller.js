@@ -128,6 +128,31 @@ const editarProducto = (req, res) => {
   })
 }
 
+// Actualizacion parcial de un producto
+const actualizarParcial = (req, res) => {
+  const { id } = req.params;
+  const campos = req.body;
+
+  const keys = Object.keys(campos);
+  if(keys.length === 0) return res.status(400).json({error: "Nada que actualizar"});
+
+  const setSql = keys.map(key => `${key} = ?`).join(", ");
+  const valores = Object.values(campos);
+  valores.push(id);
+
+  const sql = `UPDATE productos SET ${setSql} WHERE id = ?`;
+
+  db.run(sql, valores, function(err) {
+    if(err) return res.status(500).json({error: err.message});
+    if(this.changes === 0) return res.status(404).json({mensaje: "No se encontro el producto"});
+
+    res.status(200).json({ 
+      mensaje: "Producto actualizado",
+      campos_cambiados: campos
+    })
+  })
+}
+
 // ELiminar un producto
 const eliminarProducto = (req, res) => {
   const {id} = req.params;
@@ -162,4 +187,5 @@ module.exports = {
   venderProducto,
   editarProducto,
   eliminarProducto,
+  actualizarParcial,
 }
