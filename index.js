@@ -6,6 +6,7 @@ const PORT = process.env.PORT || 3000; // Puerto donde se escuchara el servidor
 
 // Importacion de rutas:
 const productosRoutes = require('./src/routes/productos.routes')
+const errorHandler = require('./src/middlewares/error.handler')
 
 // Configuracion para recibir JSON en el cuerpo de la peticion
 app.use(express.json());
@@ -44,14 +45,6 @@ app.use(validarContenido);
 // Todas las rutas del producto
 app.use('/productos', productosRoutes)
 
-// Middleware para rutas no encontradas
-app.use((req, res) => {
-  res.status(404).json({
-    error: "Ruta no encontrada",
-    mensaje: `La direccion ${req.originalUrl} no existe en este servidor`,
-    sugerencia: "Verifica el metodo (GET/POST) y la ortografia de la URL"
-  })
-})
 
 // ====================================================================
 // 1. Ruta GET para lectura simple
@@ -66,6 +59,18 @@ app.get('/status', (req, res) => {
 app.get('/', (req, res) => {
   res.send('El servidor esta funcionando correctamente');
 });
+
+// Middleware para rutas no encontradas
+app.use((req, res) => {
+  res.status(404).json({
+    error: "Ruta no encontrada",
+    mensaje: `La direccion ${req.originalUrl} no existe en este servidor`,
+    sugerencia: "Verifica el metodo (GET/POST) y la ortografia de la URL"
+  })
+})
+
+// Middleware de manejo de errores global
+app.use(errorHandler);
 
 // ====== Encendemos el servidor =======
 app.listen(PORT, () => {
