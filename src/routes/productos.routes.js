@@ -16,4 +16,10 @@ router.post('/', validarProducto, productosController.crearProducto);
 // PATCH /productos/:id/vender = vender un producto disponible
 router.patch('/:id/vender', productosController.venderProducto)
 
+// PUT /productos/:id = editar un producto por el ID
+router.put('/:id', validarProducto, productosController.editarProducto);
+
+// DELETE /productos/:id = eliminar un producto por el ID
+router.delete('/:id', productosController.eliminarProducto);
+
 module.exports = router;
