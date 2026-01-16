@@ -93,6 +93,51 @@ const venderProducto = (req, res) => {
   })
 }
 
+// Editar un producto
+const editarProducto = (req, res) => {
+  const {id} = req.params;
+  const { nombre, precio, stock } = req.body;
+
+  const sql = "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ?";
+
+  db.run(sql, [nombre, precio, stock, id], (err, fila) => {
+    if(err) return res.status(500).json({error: err.message});
+
+    if(this.changes === 0) return res.status(404).json({ mensaje: "Producto no encontrado para editar"});
+
+    res.status(200).json({
+      mensaje: "Producto actualizado correctamente",
+      id: id,
+      datos_Editados: { nombre, precio, stock}
+    })
+  })
+}
+
+// ELiminar un producto
+const eliminarProducto = (req, res) => {
+  const {id} = req.params;
+  const sqlBuscar = "SELECT * FROM productos WHERE id = ?";
+
+  db.get(sqlBuscar, [id],  (err, producto) => {
+    if(err) res.status(500).json({error: err.message});
+    if(!producto) return res.status(404).json({mensaje: "No se encontro el producto para eliminar"})
+    
+    const { nombre, precio, stock } = producto;
+      
+    const sqlBorrar = "DELETE FROM productos WHERE id = ?";
+
+    db.run(sqlBorrar, [id], function(err) {
+      if(err) return res.status(500).json({error: err.message});
+  
+      res.json({
+        mensaje: "Producto eliminado con exito",
+        id_eliminado: id,
+        datos_eliminados: {nombre, precio, stock}
+      })
+    })
+  })
+}
+
 // ===================================================
 // Exportaciones
 module.exports = { 
@@ -100,4 +145,6 @@ module.exports = {
   crearProducto,
   productoID,
   venderProducto,
+  editarProducto,
+  eliminarProducto,
 }
