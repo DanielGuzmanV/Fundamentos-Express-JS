@@ -1,7 +1,7 @@
 const db = require('../config/database');
 
 // Obtener productos por el nombre, precio minimo y todos
-const obtenerProductos = (req, res) => {
+const obtenerProductos = (req, res, next) => {
   const { min_precio, nombre, orden, limite, pagina } = req.query;
 
   let sql = "SELECT * FROM productos WHERE 1=1";
@@ -31,7 +31,7 @@ const obtenerProductos = (req, res) => {
   parametros.push(resPorPagina, offset)
 
   db.all(sql, parametros, (err, filas) => {
-    if(err) return res.status(500).json({error: err.message});
+    if(err) return next(err);
 
     const mensaje = filas.length > 0
         ? "Productos obtenidos: "
@@ -47,12 +47,12 @@ const obtenerProductos = (req, res) => {
 }
 
 // Obtener productos por el ID
-const productoID = (req, res) => {
+const productoID = (req, res, next) => {
   const {id} = req.params;
   const sql = "SELECT * FROM productos WHERE id = ?";
 
   db.get(sql, [id], (err, fila) => {
-    if(err) return res.status(500).json({ error: err.message});
+    if(err) return next(err);
     if(!fila) return res.status(404).json({mensaje: "Producto no encontrado"});
 
     res.status(200).json({
@@ -63,12 +63,12 @@ const productoID = (req, res) => {
 }
 
 // Guardar un nuevo producto
-const crearProducto = (req, res) => {
+const crearProducto = (req, res, next) => {
   const { nombre, precio, stock } = req.body;
   const sql = `INSERT INTO productos (nombre, precio, stock ) VALUES (?, ?, ?)`;
   
   db.run(sql, [nombre, precio, stock], function(err) {
-    if(err) return res.status(500).json({ error: err.message});
+    if(err) return next(err);
     
     res.status(200).json({
       mensaje: "Producto guardado con exito!",
@@ -79,12 +79,12 @@ const crearProducto = (req, res) => {
 }
 
 // Vender un producto
-const venderProducto = (req, res) => {
+const venderProducto = (req, res, next) => {
   const {id} = req.params;
   const sqlSearch = "SELECT nombre, stock FROM productos WHERE id = ?";
 
   db.get(sqlSearch, [id], (err, producto) => {
-    if(err) return res.status(500).json({ error: err.message});
+    if(err) return next(err);
     if(!producto) return res.status(404).json({mensaje: "Producto no encontrado"});
     if(producto.stock <= 0) {
       return res.status(400).json({
@@ -95,7 +95,7 @@ const venderProducto = (req, res) => {
   
     const sqlVender = "UPDATE productos SET stock = stock - 1 WHERE id = ?";
     db.run(sqlVender, [id], function(err) {
-      if(err) return res.status(500).json({error: err.message});
+      if(err) return next(err);
 
       res.json({
         mensaje: "Venta realizada con exito",
@@ -109,14 +109,14 @@ const venderProducto = (req, res) => {
 }
 
 // Editar un producto
-const editarProducto = (req, res) => {
+const editarProducto = (req, res, next) => {
   const {id} = req.params;
   const { nombre, precio, stock } = req.body;
 
   const sql = "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ?";
 
   db.run(sql, [nombre, precio, stock, id], (err, fila) => {
-    if(err) return res.status(500).json({error: err.message});
+    if(err) return next(err);
 
     if(this.changes === 0) return res.status(404).json({ mensaje: "Producto no encontrado para editar"});
 
@@ -129,7 +129,7 @@ const editarProducto = (req, res) => {
 }
 
 // Actualizacion parcial de un producto
-const actualizarParcial = (req, res) => {
+const actualizarParcial = (req, res, next) => {
   const { id } = req.params;
   const campos = req.body;
 
@@ -143,7 +143,7 @@ const actualizarParcial = (req, res) => {
   const sql = `UPDATE productos SET ${setSql} WHERE id = ?`;
 
   db.run(sql, valores, function(err) {
-    if(err) return res.status(500).json({error: err.message});
+    if(err) return next(err);
     if(this.changes === 0) return res.status(404).json({mensaje: "No se encontro el producto"});
 
     res.status(200).json({ 
@@ -154,12 +154,12 @@ const actualizarParcial = (req, res) => {
 }
 
 // ELiminar un producto
-const eliminarProducto = (req, res) => {
+const eliminarProducto = (req, res, next) => {
   const {id} = req.params;
   const sqlBuscar = "SELECT * FROM productos WHERE id = ?";
 
   db.get(sqlBuscar, [id],  (err, producto) => {
-    if(err) res.status(500).json({error: err.message});
+    if(err) return next(err);
     if(!producto) return res.status(404).json({mensaje: "No se encontro el producto para eliminar"})
     
     const { nombre, precio, stock } = producto;
@@ -167,7 +167,7 @@ const eliminarProducto = (req, res) => {
     const sqlBorrar = "DELETE FROM productos WHERE id = ?";
 
     db.run(sqlBorrar, [id], function(err) {
-      if(err) return res.status(500).json({error: err.message});
+      if(err) return next(err);
   
       res.json({
         mensaje: "Producto eliminado con exito",
