@@ -2,10 +2,12 @@ const db = require('../config/database');
 
 // Obtener productos por el nombre, precio minimo y todos
 const obtenerProductos = (req, res) => {
-  const { min_precio, nombre } = req.query;
+  const { min_precio, nombre, orden, limite, pagina } = req.query;
+
   let sql = "SELECT * FROM productos WHERE 1=1";
   let parametros = [];
 
+  // filtros:
   if(min_precio) {
     sql += " AND precio >= ?";
     parametros.push(min_precio);
@@ -16,6 +18,18 @@ const obtenerProductos = (req, res) => {
     parametros.push(`${nombre}%`);
   }
 
+  // Ordenamientos:
+  if(orden === 'caro') sql += " ORDER BY precio DESC";
+  if(orden === 'barato') sql += " ORDER BY precio ASC";
+  if(orden === 'nombre') sql += " ORDER BY nombre ASC";
+
+  // Paginacion
+  const resPorPagina = parseInt(limite) || 5;
+  const offset = ((parseInt(pagina) || 1) - 1) * resPorPagina;
+
+  sql += " LIMIT ? OFFSET ?";
+  parametros.push(resPorPagina, offset)
+
   db.all(sql, parametros, (err, filas) => {
     if(err) return res.status(500).json({error: err.message});
 
@@ -25,7 +39,8 @@ const obtenerProductos = (req, res) => {
 
     res.status(200).json({
       mensaje: mensaje,
-      cantidad: filas.length,
+      pagina_actual: parseInt(pagina) || 1,
+      cantidad_en_pagina: filas.length,
       datos: filas
     });
   })
