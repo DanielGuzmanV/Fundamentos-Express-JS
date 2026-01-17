@@ -4,7 +4,7 @@ const db = require('../config/database');
 const obtenerProductos = (req, res, next) => {
   const { min_precio, nombre, orden, limite, pagina } = req.query;
 
-  let sql = "SELECT * FROM productos WHERE 1=1";
+  let sql = "SELECT * FROM productos WHERE activo = 1";
   let parametros = [];
 
   // filtros:
@@ -49,7 +49,7 @@ const obtenerProductos = (req, res, next) => {
 // Obtener productos por el ID
 const productoID = (req, res, next) => {
   const {id} = req.params;
-  const sql = "SELECT * FROM productos WHERE id = ?";
+  const sql = "SELECT * FROM productos WHERE id = ? AND activo = 1";
 
   db.get(sql, [id], (err, fila) => {
     if(err) return next(err);
@@ -156,15 +156,15 @@ const actualizarParcial = (req, res, next) => {
 // ELiminar un producto
 const eliminarProducto = (req, res, next) => {
   const {id} = req.params;
-  const sqlBuscar = "SELECT * FROM productos WHERE id = ?";
+  const sqlBuscar = "SELECT * FROM productos WHERE id = ? AND activo = 1";
 
   db.get(sqlBuscar, [id],  (err, producto) => {
     if(err) return next(err);
-    if(!producto) return res.status(404).json({mensaje: "No se encontro el producto para eliminar"})
+    if(!producto) return res.status(404).json({mensaje: "Producto no encontrado o ya eliminado"});
     
     const { nombre, precio, stock } = producto;
       
-    const sqlBorrar = "DELETE FROM productos WHERE id = ?";
+    const sqlBorrar = "UPDATE productos SET activo = 0 WHERE id = ?";
 
     db.run(sqlBorrar, [id], function(err) {
       if(err) return next(err);
