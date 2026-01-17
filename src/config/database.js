@@ -33,12 +33,13 @@ db.serialize(() => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       nombre TEXT NOT NULL,
       precio REAL NOT NULL,
-      stock INTEGER NOT NULL
+      stock INTEGER NOT NULL,
+      activo INTEGER DEFAULT 1
     )
     `, (err) => {
       if(err) console.error("Error al crear la tabla de productos:", err.message);
       else console.log("Tabla 'Productos' lista");
-    })
+    });
 });
 
 module.exports = db;
