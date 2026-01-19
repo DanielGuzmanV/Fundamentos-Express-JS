@@ -14,19 +14,21 @@ const db = new sqlite3.Database(dbPath, (err) => {
 
 // Creamos la tabla de ejemplo
 db.serialize(() => {
-  // 1. Tabla de libros
-  db.run(`
-    CREATE TABLE IF NOT EXISTS libros (
+  // 1. Tabla de categorias
+  db.run(
+    `
+    CREATE TABLE IF NOT EXISTS categorias (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      titulo TEXT NOT NULL,
-      autor TEXT NOT NULL
+      nombre TEXT NOT NULL UNIQUE
     )
-    `, (err) => {
-      if(err) console.error("Error al crear la tabla:", err.message);
-      else console.log("Tabla 'Libros' lista.");
-
-  });
-
+    `,
+    (err) => {
+      if (err)
+        console.error("Error al crear la tabla categorias:", err.message);
+      else console.log("Tabla 'Categoria' lista");
+    },
+  );
+  
   // 2. tabla de productos
   db.run(`
     CREATE TABLE IF NOT EXISTS productos (
@@ -34,12 +36,15 @@ db.serialize(() => {
       nombre TEXT NOT NULL,
       precio REAL NOT NULL,
       stock INTEGER NOT NULL,
-      activo INTEGER DEFAULT 1
+      activo INTEGER DEFAULT 1,
+      categoria_id INTEGER,
+      FOREIGN KEY (categoria_id) REFERENCES categorias (id)
     )
     `, (err) => {
       if(err) console.error("Error al crear la tabla de productos:", err.message);
       else console.log("Tabla 'Productos' lista");
-    });
+  });
+
 });
 
 module.exports = db;
