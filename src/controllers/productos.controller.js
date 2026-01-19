@@ -81,7 +81,7 @@ const crearProducto = (req, res, next) => {
 // Vender un producto
 const venderProducto = (req, res, next) => {
   const {id} = req.params;
-  const sqlSearch = "SELECT nombre, stock FROM productos WHERE id = ?";
+  const sqlSearch = "SELECT nombre, stock FROM productos WHERE id = ? AND activo = 1";
 
   db.get(sqlSearch, [id], (err, producto) => {
     if(err) return next(err);
@@ -93,7 +93,7 @@ const venderProducto = (req, res, next) => {
       });
     }
   
-    const sqlVender = "UPDATE productos SET stock = stock - 1 WHERE id = ?";
+    const sqlVender = "UPDATE productos SET stock = stock - 1 WHERE id = ? AND activo = 1";
     db.run(sqlVender, [id], function(err) {
       if(err) return next(err);
 
@@ -113,9 +113,9 @@ const editarProducto = (req, res, next) => {
   const {id} = req.params;
   const { nombre, precio, stock } = req.body;
 
-  const sql = "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ?";
+  const sql = "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ? AND activo = 1";
 
-  db.run(sql, [nombre, precio, stock, id], (err, fila) => {
+  db.run(sql, [nombre, precio, stock, id], function(err) {
     if(err) return next(err);
 
     if(this.changes === 0) return res.status(404).json({ mensaje: "Producto no encontrado para editar"});
@@ -140,7 +140,7 @@ const actualizarParcial = (req, res, next) => {
   const valores = Object.values(campos);
   valores.push(id);
 
-  const sql = `UPDATE productos SET ${setSql} WHERE id = ?`;
+  const sql = `UPDATE productos SET ${setSql} WHERE id = ? AND activo = 1`;
 
   db.run(sql, valores, function(err) {
     if(err) return next(err);
