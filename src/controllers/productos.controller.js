@@ -64,16 +64,16 @@ const productoID = (req, res, next) => {
 
 // Guardar un nuevo producto
 const crearProducto = (req, res, next) => {
-  const { nombre, precio, stock } = req.body;
-  const sql = `INSERT INTO productos (nombre, precio, stock ) VALUES (?, ?, ?)`;
+  const { nombre, precio, stock, categoria_id } = req.body;
+  const sql = `INSERT INTO productos (nombre, precio, stock, categoria_id ) VALUES (?, ?, ?, ?)`;
   
-  db.run(sql, [nombre, precio, stock], function(err) {
+  db.run(sql, [nombre, precio, stock, categoria_id], function(err) {
     if(err) return next(err);
     
     res.status(200).json({
       mensaje: "Producto guardado con exito!",
       id: this.lastID,
-      producto: { nombre, precio, stock }
+      producto: { nombre, precio, stock, categoria_id }
     })
   })
 }
