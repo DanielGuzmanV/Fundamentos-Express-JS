@@ -5,8 +5,9 @@ const app = express();
 const PORT = process.env.PORT || 3000; // Puerto donde se escuchara el servidor
 
 // Importacion de rutas:
-const productosRoutes = require('./src/routes/productos.routes')
-const errorHandler = require('./src/middlewares/error.handler')
+const productosRoutes = require('./src/routes/productos.routes');
+const categoriasRoutes = require('./src/routes/categorias.routes');
+const errorHandler = require('./src/middlewares/error.handler');
 
 // Configuracion para recibir JSON en el cuerpo de la peticion
 app.use(express.json());
@@ -42,9 +43,9 @@ const validarContenido = (req, res, next) => {
 // Usamos el validor de forma global para todas las rutas:
 app.use(validarContenido);
 
-// Todas las rutas del producto
-app.use('/productos', productosRoutes)
-
+// Todas las rutas
+app.use('/productos', productosRoutes);
+app.use('/categorias', categoriasRoutes);
 
 // ====================================================================
 // 1. Ruta GET para lectura simple
