@@ -4,7 +4,17 @@ const db = require('../config/database');
 const obtenerProductos = (req, res, next) => {
   const { min_precio, nombre, orden, limite, pagina } = req.query;
 
-  let sql = "SELECT * FROM productos WHERE activo = 1";
+  let sql = `
+    SELECT
+      p.id,
+      p.nombre,
+      p.precio,
+      p.stock,
+      c.nombre AS categoria
+    FROM productos p
+    LEFT JOIN categorias c ON p.categoria_id = c.id
+    WHERE p.activo = 1
+  `;
   let parametros = [];
 
   // filtros:
@@ -49,7 +59,11 @@ const obtenerProductos = (req, res, next) => {
 // Obtener productos por el ID
 const productoID = (req, res, next) => {
   const {id} = req.params;
-  const sql = "SELECT * FROM productos WHERE id = ? AND activo = 1";
+  const sql = `
+    SELECT p.*, c.nombre AS categoria
+    FROM productos p
+    LEFT JOIN categorias c ON p.categoria_id = c.id
+    WHERE p.id = ? AND p.activo = 1`;
 
   db.get(sql, [id], (err, fila) => {
     if(err) return next(err);
@@ -111,11 +125,11 @@ const venderProducto = (req, res, next) => {
 // Editar un producto
 const editarProducto = (req, res, next) => {
   const {id} = req.params;
-  const { nombre, precio, stock } = req.body;
+  const { nombre, precio, stock, categoria_id } = req.body;
 
-  const sql = "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ? AND activo = 1";
+  const sql = "UPDATE productos SET nombre = ?, precio = ?, stock = ?, categoria_id = ? WHERE id = ? AND activo = 1";
 
-  db.run(sql, [nombre, precio, stock, id], function(err) {
+  db.run(sql, [nombre, precio, stock, categoria_id, id], function(err) {
     if(err) return next(err);
 
     if(this.changes === 0) return res.status(404).json({ mensaje: "Producto no encontrado para editar"});
