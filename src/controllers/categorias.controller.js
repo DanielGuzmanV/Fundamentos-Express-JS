@@ -1,11 +1,11 @@
-const db = require('../config/database');
+const Categoria = require('../models/categoria.model');
 
 const crearCategoria = (req, res, next) => {
   const { nombre } = req.body;
-  const sql = "INSERT INTO categorias (nombre) VALUES (?)";
 
-  db.run(sql, [nombre], function(err) {
+  Categoria.create(nombre, function(err) {
     if(err) return next(err);
+
     res.status(201).json({
       mensaje: "Categoria creada",
       id: this.lastID,
@@ -15,9 +15,9 @@ const crearCategoria = (req, res, next) => {
 }
 
 const obtenerCategoria = (req, res, next) => {
-  const sql = "SELECT * FROM categorias";
-  db.all(sql, [], (err, filas) => {
+  Categoria.get((err, filas) => {
     if(err) return next(err);
+
     res.json(filas);
   })
 }

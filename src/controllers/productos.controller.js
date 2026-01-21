@@ -1,4 +1,3 @@
-const db = require('../config/database');
 const Producto = require("../models/producto.model");
 
 // Obtener productos por el nombre, precio minimo y todos
