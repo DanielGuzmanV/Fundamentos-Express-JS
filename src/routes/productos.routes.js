@@ -29,4 +29,7 @@ router.delete('/:id', productosController.ocultarProducto);
 // DELETE /productos/:id/delete = elimina completamente el elemento de la db
 router.delete('/:id/delete', productosController.eliminarProducto)
 
+// PATCH /productos/:id/restore = restaura un producto oculto
+router.patch('/:id/restore', productosController.restaurarProducto)
+
 module.exports = router;
