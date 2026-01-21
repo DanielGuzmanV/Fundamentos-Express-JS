@@ -115,6 +115,12 @@ const Producto = {
       LEFT JOIN categorias c ON p.categoria_id = c.id 
       WHERE p.id = ?`;
     db.get(sql, [id], callback);
+  },
+
+  // Consulta 10:
+  restoreState: (id, callback) => {
+    const sql = "UPDATE productos SET activo = 1 WHERE id = ?";
+    db.run(sql, [id], callback);
   }
 
 };
