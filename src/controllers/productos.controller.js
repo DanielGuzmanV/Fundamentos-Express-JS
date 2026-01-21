@@ -165,6 +165,30 @@ const eliminarProducto = (req, res, next) => {
   })
 }
 
+const restaurarProducto = (req, res, next) => {
+  const { id } = req.params;
+
+  Producto.getAnyById(id, (err, producto) => {
+    if(err) return next(err);
+    if(!producto) return res.status(404).json({ mensaje: "Producto no encontrado"});
+
+    if(producto.activo === 1) {
+      return res.status(400).json({ mensaje: "El producto ya está activo, no necesita restauración" });
+    }
+
+    Producto.restoreState(id, function(err) {
+      if(err) return next(err);
+
+      res.status(200).json({
+        mensaje: "Producto restaurado con exito",
+        id: id,
+        producto: producto.nombre
+      })
+    })
+
+  })
+}
+
 // ===================================================
 // Exportaciones
 module.exports = { 
@@ -176,4 +200,5 @@ module.exports = {
   actualizarParcial,
   ocultarProducto,
   eliminarProducto,
+  restaurarProducto,
 }
