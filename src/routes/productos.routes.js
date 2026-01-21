@@ -11,7 +11,7 @@ router.get('/', productosController.obtenerProductos);
 // GET /productos/:id = obtener un producto por su ID
 router.get('/:id', productosController.productoID);
 
-// POST /productos/save = guardar nuevos productos
+// POST /productos = guardar nuevos productos
 router.post('/', validarProducto, productosController.crearProducto);
 
 // PATCH /productos/:id/vender = vender un producto disponible
@@ -23,7 +23,10 @@ router.patch('/:id', productosController.actualizarParcial)
 // PUT /productos/:id = editar un producto por el ID
 router.put('/:id', validarProducto, productosController.editarProducto);
 
-// DELETE /productos/:id = eliminar un producto por el ID
-router.delete('/:id', productosController.eliminarProducto);
+// DELETE /productos/:id = ocultar un producto por el ID
+router.delete('/:id', productosController.ocultarProducto);
+
+// DELETE /productos/:id/delete = elimina completamente el elemento de la db
+router.delete('/:id/delete', productosController.eliminarProducto)
 
 module.exports = router;
