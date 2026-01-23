@@ -1,4 +1,5 @@
 const Producto = require("../models/producto.model");
+const Venta = require("../models/venta.model");
 
 // Obtener productos por el nombre, precio minimo y todos
 const obtenerProductos = (req, res, next) => {
@@ -69,14 +70,26 @@ const venderProducto = (req, res, next) => {
     Producto.sell(id, function(err) {
       if (err) return next(err);
 
-      res.json({
-        mensaje: "Venta realizada con exito",
-        id_producto: id,
-        producto: producto.nombre,
-        stock_restante: producto.stock - 1,
-      });
-    })
+      const datosVenta = {
+        producto_id: id, 
+        cantidad: 1, 
+        precio_unidad: producto.precio,
+        total: producto.precio
+      };
 
+      Venta.create(datosVenta, function(err) {
+        if(err) return next(err);
+
+        res.json({
+          mensaje: "Venta registrada con exito",
+          ticket: {
+            producto: producto.nombre,
+            total: datosVenta.total,
+            venta_id: this.lastID
+          }
+        })
+      })
+    })
   })
 }
 
