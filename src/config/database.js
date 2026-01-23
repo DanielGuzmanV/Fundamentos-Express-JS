@@ -65,6 +65,20 @@ db.serialize(() => {
       else console.log("Tabla 'Ventas' lista");
   });
 
+  // 4. Tabla de usuarios
+  db.run(`
+    CREATE TABLE IF NOT EXISTS usuarios (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL UNIQUE,
+      password TEXT NOT NULL,
+      rol TEXT DEFAULT 'vendedor',
+      fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+    `, (err) => {
+      if(err) console.log("Error al crear la tabla usuarios:", err.message);
+      else console.log("Tabla 'Usuarios' lista")
+  });
+
 });
 
 module.exports = db;
