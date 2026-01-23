@@ -7,45 +7,29 @@ const PORT = process.env.PORT || 3000; // Puerto donde se escuchara el servidor
 // Importacion de rutas:
 const productosRoutes = require('./src/routes/productos.routes');
 const categoriasRoutes = require('./src/routes/categorias.routes');
+const ventasRoutes = require('./src/routes/ventas.routes');
+
+// Importacion de middlewares:
+const {logger, jsonSyntaxError, validarContenido} = require('./src/middlewares/app.middlewares')
 const errorHandler = require('./src/middlewares/error.handler');
 
 // Configuracion para recibir JSON en el cuerpo de la peticion
 app.use(express.json());
 
 // Middleware de registro (Global)
-app.use((req, res, next) => {
-  const fecha = new Date().toLocaleString();
-  console.log(`[${fecha}] Peticion recibida: ${req.method} en la ruta ${req.url}`)
-
-  next();
-})
+app.use(logger);
 
 // Middleware para capturar errores de sintaxis en JSON
-app.use((err, req, res, next) => {
-  if(err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-    return res.status(400).json({
-      error: "JSON mal formado. Revisa las comillas dobles o comas"
-    })
-  }
-})
+app.use(jsonSyntaxError);
 
 // Middleware verificador de tipo de datos, deja pasar si el cliente envio algo
-const validarContenido = (req, res, next) => {
-  if((req.method === 'POST' || req.method === 'PUT') && 
-    (!req.body || Object.keys(req.body).length === 0)) {
-    return res.status(400).json({
-      error: "El cuerpo de la peticion no puede estar vacio",
-    })
-  }
-  next();
-}
 
-// Usamos el validor de forma global para todas las rutas:
 app.use(validarContenido);
 
 // Todas las rutas
 app.use('/productos', productosRoutes);
 app.use('/categorias', categoriasRoutes);
+app.use('/ventas', ventasRoutes);
 
 // ====================================================================
 // 1. Ruta GET para lectura simple
