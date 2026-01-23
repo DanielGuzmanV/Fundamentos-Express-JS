@@ -49,6 +49,22 @@ db.serialize(() => {
       else console.log("Tabla 'Productos' lista");
   });
 
+  // 3. tabla de ventas
+  db.run(`
+    CREATE TABLE IF NOT EXISTS ventas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      producto_id INTEGER NOT NULL,
+      cantidad INTEGER DEFAULT 1,
+      precio_unidad REAL NOT NULL,
+      total REAL NOT NULL,
+      fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (producto_id) REFERENCES productos (id)
+    )
+    `, (err) => {
+      if(err) console.error("Error al crear la tabla de ventas:", err.message);
+      else console.log("Tabla 'Ventas' lista");
+  });
+
 });
 
 module.exports = db;
