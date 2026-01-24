@@ -8,6 +8,7 @@ const PORT = process.env.PORT || 3000; // Puerto donde se escuchara el servidor
 const productosRoutes = require('./src/routes/productos.routes');
 const categoriasRoutes = require('./src/routes/categorias.routes');
 const ventasRoutes = require('./src/routes/ventas.routes');
+const authRoutes = require('./src/routes/auth.routes');
 
 // Importacion de middlewares:
 const {logger, jsonSyntaxError, validarContenido} = require('./src/middlewares/app.middlewares')
@@ -30,6 +31,7 @@ app.use(validarContenido);
 app.use('/productos', productosRoutes);
 app.use('/categorias', categoriasRoutes);
 app.use('/ventas', ventasRoutes);
+app.use('/auth', authRoutes);
 
 // ====================================================================
 // 1. Ruta GET para lectura simple
